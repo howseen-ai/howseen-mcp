@@ -4,8 +4,8 @@ Ask Claude, ChatGPT, Cursor or Codex how your brand shows up in AI answers, and 
 
 [Howseen](https://howseen.ai) tracks which brands ChatGPT, Gemini, Perplexity, Google AI Overviews and Google AI Mode recommend on the questions your buyers ask, which sources those engines cite, and writes the content to win the spots you are missing. This repository documents its remote MCP server.
 
-- **Server URL:** `https://app.howseen.ai/api/mcp` (Streamable HTTP, remote, nothing to install)
-- **Auth:** `Authorization: Bearer <your Howseen API key>`
+- **Server URL for Claude.ai and ChatGPT:** `https://app.howseen.ai/mcp` (Streamable HTTP, sign in with Howseen through OAuth)
+- **Server URL with an API key:** `https://app.howseen.ai/api/mcp` with `Authorization: Bearer <your Howseen API key>` (Claude Code, Cursor, Codex)
 - **Docs:** https://howseen.ai/mcp
 - **Get a key:** Howseen dashboard > Settings > API & AI assistants ([3-day free trial](https://app.howseen.ai/signup))
 
@@ -39,13 +39,9 @@ export HOWSEEN_API_KEY=hs_live_YOUR_KEY
 codex mcp add howseen --url https://app.howseen.ai/api/mcp --bearer-token-env-var HOWSEEN_API_KEY
 ```
 
-**Claude.ai and ChatGPT** (custom connector): these apps can only send the key inside the URL.
+**Claude.ai and ChatGPT** (custom connector): add `https://app.howseen.ai/mcp` and sign in with your Howseen account. No key to paste.
 
-```
-https://app.howseen.ai/api/mcp?key=hs_live_YOUR_KEY
-```
-
-Treat that URL like a password: do not share it or show it on screen, and revoke the key in Settings if it leaks.
+**Claude plugin**: the [Howseen plugin](https://github.com/howseen-ai/howseen-plugin) bundles this server with ten GEO skills.
 
 ## What you can ask
 
@@ -57,43 +53,41 @@ Treat that URL like a password: do not share it or show it on screen, and revoke
 
 ## Tools
 
-**Read** (any key)
+12 tools: six read tools and six write tools. Each read tool takes a `view`, each write tool an `operation`.
 
-| Tool | What it returns |
+| Tool | What it does |
 |---|---|
-| `list_brands` | The brands (websites) tracked in the account |
-| `get_visibility` | % of AI answers that name the brand, share of voice, average position, sentiment, per engine, with the trend |
-| `list_prompts` | Tracked buyer questions with per-question visibility, engines and cited domains |
-| `get_competitors` | Brand vs competitors in AI answers, overall and per engine |
-| `get_top_sources` | Domains and URLs AI engines cite most on the brand's questions |
-| `search_responses` | Real AI answers, with excerpts, brands named and cited URLs |
-| `get_action_plan` | Prioritized actions to raise AI visibility |
-| `get_prompt_gaps` | Questions where AI names a competitor but not the brand |
-| `get_easiest_wins` | Third-party pages cited in the answers the brand loses, ranked |
-| `get_changes` | What changed between the last two scans |
-| `suggest_prompts` | Buyer questions worth tracking that are not tracked yet |
-| `list_articles` | Articles Howseen wrote for the brand, with status and URL |
-| `get_article_performance` | Published articles with indexing status, impressions and clicks |
-| `get_usage` | Plan, quotas used and left, API limits |
+| `get_account` | Brands, plan usage, settings, connections, billing |
+| `get_visibility` | Visibility per engine, competitors, changes, sentiment, cited sources, easiest wins, alerts |
+| `get_prompts` | Tracked buyer questions, gaps where a competitor is named instead, real AI answer excerpts |
+| `get_actions` | Next step, action plan, site audit |
+| `get_content` | Article plan, articles, article performance |
+| `get_traffic` | Visits from AI assistants, Search Console, analytics |
+| `manage_tracking` | Add, archive or remove questions and competitors |
+| `manage_actions` | Mark done, dismiss or create actions |
+| `manage_articles` | Draft, refresh, delete or restore articles |
+| `publish_article` | Publish to the connected site (WordPress, Shopify, Ghost, BigCommerce, webhook) or the hosted blog |
+| `update_settings` | Brand profile, writing instructions, Autopilot |
+| `create_share_report` | A public report link with your branding |
 
-**Actions** (key with actions enabled; every action previews first and only applies with `confirm: true`)
-
-`add_prompts`, `archive_prompts`, `remove_prompts`, `add_competitor`, `remove_competitor`, `mark_action_done`, `dismiss_action`, `draft_article`, `refresh_article`, `publish_article`, `request_indexing`, `create_share_report`, `delete_article`, `restore_article`.
-
-`publish_article` sends a written article to the brand's connected site (WordPress, Shopify, Ghost, BigCommerce, webhook) or its Howseen-hosted blog.
+Write tools need a key with actions enabled (or a signed-in OAuth session). Without `confirm: true` they change nothing and return a preview. The former tool names (for example `get_prompt_gaps`) still work.
 
 ## REST API
 
-The same data is available as a read-only JSON API:
+The same data is available as a JSON API, and every tool is also a REST call (`/api/v1/tools/{name}`). OpenAPI 3.1 spec: https://app.howseen.ai/openapi.json
 
 ```bash
 curl -H "Authorization: Bearer hs_live_YOUR_KEY" https://app.howseen.ai/api/v1/brands
 curl -H "Authorization: Bearer hs_live_YOUR_KEY" "https://app.howseen.ai/api/v1/brands/BRAND_ID/visibility?from=2026-09-01&engine=chatgpt"
 ```
 
+## Glama
+
+Howseen is listed on [Glama](https://glama.ai/mcp/connectors/ai.howseen/howseen-mcp), where you can browse its tools, check their quality score and test the server with the MCP Inspector.
+
 ## Pricing
 
-The MCP server and the API are included in the Pro plan (79 € a month) and the Business plans, and in the 3-day free trial. See https://howseen.ai/pricing.
+The MCP server and the API are included in the Pro and Business plans, and in the 3-day free trial. See https://howseen.ai/pricing.
 
 ## Support
 
